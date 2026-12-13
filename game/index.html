@@ -156,13 +156,61 @@
       var loaderUrl = buildUrl + "/game.loader.js";
 
       // ===== Texture Compression Selection =====
-      var textureMode = new URLSearchParams(window.location.search).get("texture");
-      var useASTC = textureMode === "astc";
 
-      var dataFile = useASTC ? "game-astc.data" : "game.data";
+      function supportsASTC() {
+        var testCanvas = document.createElement("canvas");
+        var gl = null;
 
-      console.log("[TextureSelection] Mode:", useASTC ? "ASTC" : "DXT");
+        try {
+          gl = testCanvas.getContext("webgl2");
+
+          if (!gl) return false;
+
+          return !!gl.getExtension(
+            "WEBGL_compressed_texture_astc"
+          );
+        } catch (error) {
+          console.warn("[TextureSelection] Detection failed:", error);
+          return false;
+        } finally {
+          if (gl) {
+            var loseContext = gl.getExtension("WEBGL_lose_context");
+
+            if (loseContext) {
+              loseContext.loseContext();
+            }
+          }
+
+          testCanvas.width = 0;
+          testCanvas.height = 0;
+        }
+      }
+
+      var textureMode = new URLSearchParams(
+        window.location.search
+      ).get("texture");
+
+      var useASTC;
+
+      if (textureMode === "astc") {
+        useASTC = true;
+      } else if (textureMode === "dxt") {
+        useASTC = false;
+      } else {
+        useASTC = supportsASTC();
+      }
+
+      var dataFile = useASTC
+        ? "game-astc.data"
+        : "game.data";
+
+      console.log(
+        "[TextureSelection] Mode:",
+        useASTC ? "ASTC" : "DXT"
+      );
+
       console.log("[TextureSelection] Data file:", dataFile);
+
       // ===== End Texture Compression Selection =====
 
       var config = {
