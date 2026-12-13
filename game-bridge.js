@@ -1,4 +1,3 @@
-
 "use strict";
 
 // ===== 基礎設定 =====
@@ -40,6 +39,17 @@ let pauseTimer = null;
 let loadTimer = null;
 let websiteScrollY = 0;
 
+// ===== iOS 網站圖片資源管理 =====
+
+const isIOS =
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (
+        navigator.platform === "MacIntel" &&
+        navigator.maxTouchPoints > 1
+    );
+
+const suspendedImages = new Map();
+
 // ===== 紀錄與狀態管理 =====
 
 function log(message) {
@@ -62,14 +72,62 @@ function hideGameStatus() {
     gameStatus.hidden = true;
 }
 
+function suspendWebsiteImages() {
+    if (!isIOS) return;
+
+    for (const img of document.images) {
+        if (gameView.contains(img)) continue;
+        if (suspendedImages.has(img)) continue;
+
+        const src = img.getAttribute("src");
+        const srcset = img.getAttribute("srcset");
+
+        if (!src && !srcset) continue;
+
+        suspendedImages.set(img, {
+            src,
+            srcset
+        });
+
+        img.removeAttribute("srcset");
+        img.removeAttribute("src");
+    }
+
+    log(
+        `INFO: 暫時卸載 ${suspendedImages.size} 張網站圖片。`
+    );
+}
+
+function restoreWebsiteImages() {
+    if (!isIOS) return;
+
+    const count = suspendedImages.size;
+
+    for (const [img, saved] of suspendedImages) {
+        if (saved.srcset !== null) {
+            img.setAttribute("srcset", saved.srcset);
+        }
+
+        if (saved.src !== null) {
+            img.setAttribute("src", saved.src);
+        }
+    }
+
+    suspendedImages.clear();
+
+    log(`INFO: 已恢復 ${count} 張網站圖片。`);
+}
+
 function showGame() {
     websiteScrollY = window.scrollY;
     document.body.classList.add("unity-game-active");
+    suspendWebsiteImages();
     gameView.hidden = false;
 }
 
 function showWebsite() {
     gameView.hidden = true;
+    restoreWebsiteImages();
     document.body.classList.remove("unity-game-active");
 
     window.scrollTo({
