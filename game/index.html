@@ -154,9 +154,20 @@
 
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/game.loader.js";
+
+      // ===== Texture Compression Selection =====
+      var textureMode = new URLSearchParams(window.location.search).get("texture");
+      var useASTC = textureMode === "astc";
+
+      var dataFile = useASTC ? "game-astc.data" : "game.data";
+
+      console.log("[TextureSelection] Mode:", useASTC ? "ASTC" : "DXT");
+      console.log("[TextureSelection] Data file:", dataFile);
+      // ===== End Texture Compression Selection =====
+
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/game.data",
+        dataUrl: buildUrl + "/" + dataFile,
         frameworkUrl: buildUrl + "/game.framework.js",
         codeUrl: buildUrl + "/game.wasm",
         streamingAssetsUrl: "StreamingAssets",
