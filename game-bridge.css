@@ -1,9 +1,14 @@
-
 /* ===== 遊戲模式：禁止網站背景捲動 ===== */
 
 body.unity-game-active {
     overflow: hidden !important;
     overscroll-behavior: none;
+}
+
+/* ===== 遊戲期間停止背景網站渲染 ===== */
+
+body.unity-game-active > :not(#game-view):not(script):not(style):not(link) {
+    display: none !important;
 }
 
 /* ===== 隱藏遊戲但保留 WebGL 渲染尺寸 ===== */

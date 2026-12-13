@@ -341,3 +341,19 @@ section[id] {
         transition: none;
     }
 }
+
+/* ===== 11. 手機版介紹內文閱讀性優化 ===== */
+
+@media (max-width: 600px) {
+
+    p[data-glid="gl17"],
+    p[data-glid="gl30"],
+    p[data-glid="gl37"],
+    p[data-glid="gl53"],
+    p[data-glid="gl64"],
+    p[data-glid="gl67"],
+    p[data-glid="gl78"] {
+        font-size: 16px !important;
+        line-height: 1.8 !important;
+    }
+}
